@@ -4,7 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Mr. Segregator — Segregate to Zero Waste</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Learn waste segregation with Mr. Segregator.">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icons/mrseg-icon-192.png">
+
 <style>
 :root {
   --bg-dark: #0b0f1a;
@@ -17,7 +21,7 @@
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   background-color: var(--bg-dark);
   background-image:
     radial-gradient(ellipse at 8% 32%, rgba(0,255,208,0.34), transparent 32%),
@@ -356,7 +360,9 @@ footer {
   .hero-logo { width: 100%; }
 }
 </style>
-</head>
+<style>
+.install-app-btn{border:1px solid rgba(0,255,208,.65);border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#087c50,#12b979);color:#fff;font:700 .9rem system-ui;cursor:pointer;box-shadow:0 0 16px rgba(0,255,208,.24);transition:transform .2s,box-shadow .2s}.install-app-btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(0,255,208,.4)}.install-app-btn[hidden]{display:none}
+</style></head>
 <body>
 
 <!-- Rotating Ribbons Container -->
@@ -385,6 +391,7 @@ footer {
 
 <header>
   <a href="index.html" class="header-logo">MR.SEGREGATOR</a>
+  <button id="installApp" class="install-app-btn" type="button">Install App</button>
 </header>
 
 <nav class="quick-links" aria-label="Direct links to waste guides">
@@ -419,7 +426,7 @@ footer {
     <a class="tile super" href="SuperSegregator.html"><span>🦸</span><p>SUPER SEGREGATOR</p></a>
     <a class="tile bags" href="TheSegregationGame.html"><span>🕹️</span><p>SEGREGATION GAME</p></a>
     <a class="tile cans" href="wastequiz.html"><span>🤔</span><p>WASTE SEGREGATION QUIZ</p></a>
-    <a class="tile citygame" href="citySortGame.html"><span>🏙️</span><p>CITY SORT 3D · PLAY &amp; LEARN</p></a>
+    <a class="tile citygame" href="citySortGame.html"><span>🏙️</span><p>GURUGRAM CIVIC DRIVE · PLAY</p></a>
     <a class="tile diwali" href="meaningfulDiwaliGifting.html"><span>🪔</span><p>MEANINGFUL DIWALI GIFTING</p></a>
     <a class="tile infographic" href="infographic.html"><span>🕸️</span><p>INFOGRAPHIC</p></a>
     <a class="tile articles" href="articles.html"><span>📚</span><p>Articles</p></a>
@@ -566,5 +573,8 @@ document.getElementById('segregateSearch').addEventListener('keypress', e => {
   if (e.key === 'Enter') getSegregationAdvice();
 });
 </script>
-</body>
+<script>
+(()=>{let deferredInstall=null;const button=document.getElementById('installApp');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event});button.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}else if(window.matchMedia('(display-mode: standalone)').matches){button.textContent='App installed'}else{alert('To install Mr. Segregator, open your browser menu and choose Install app or Add to Home Screen.')}});if(window.matchMedia('(display-mode: standalone)').matches)button.textContent='App installed';if('serviceWorker'in navigator)navigator.serviceWorker.register('/service-worker.js').catch(error=>console.warn('Offline app support unavailable',error));})();
+</script></body>
 </html>
+

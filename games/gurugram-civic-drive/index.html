@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#071016">
+  <title>Civic Drive: Gurugram</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/three.min.js"></script>
+  <script src="assets/GLTFLoader.min.js"></script>
+  <script src="assets/gurugram-map-data.js"></script>
+  <script src="assets/kenney-models-data.js"></script>
+  <script src="city.js"></script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+  <div class="grain"></div>
+  <div class="loading-screen" id="loading" role="status" aria-live="polite">
+    <div class="loader-orbit"><span class="loader-dot"></span><span class="loader-dot"></span><span class="loader-dot"></span></div>
+    <div class="loader-brand"><span class="brand-mark">G</span><span>GURUGRAM<br><b>CIVIC DRIVE</b></span></div>
+    <div class="loader-city" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="loader-road"></div></div>
+    <strong id="loadingTitle">BUILDING THE CITY</strong>
+    <small id="loadingDetail">MAPPING DLF CYBER CITY · GURUGRAM</small>
+    <div class="loader-progress"><span id="loadingBar"></span></div>
+    <span class="loader-footnote">REAL STREETS · BETTER EVERY RUN</span>
+  </div>
+  <script>
+    window.addEventListener('error', event => {
+      const title=document.getElementById('loadingTitle'), detail=document.getElementById('loadingDetail');
+      const loading=document.getElementById('loading');
+      if(title && loading) { loading.dataset.error='true';title.textContent='CITY COULD NOT LOAD'; detail.textContent=event.error?.stack||event.message||'A game file failed to load. Refresh and try again.'; }
+    });
+    window.addEventListener('unhandledrejection', event => {
+      const title=document.getElementById('loadingTitle'), detail=document.getElementById('loadingDetail');
+      const loading=document.getElementById('loading');
+      if(title) { if(loading)loading.dataset.error='true';title.textContent='CITY COULD NOT LOAD'; detail.textContent=event.reason?.stack||event.reason?.message||'Map data failed to load. Refresh and try again.'; }
+    });
+  </script>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">G</span><div><strong>CIVIC DRIVE</strong><small>GURUGRAM · SECTOR 24 / CYBER CITY</small></div></div>
+    <div class="district"><span class="live-dot"></span><span id="district">DLF CYBER CITY</span><i>HARYANA, INDIA</i></div>
+    <button class="icon-button" id="mapButton" title="Map / missions">M</button>
+  </header>
+  <aside class="mission-card" id="missionCard">
+    <div class="eyebrow"><span class="live-dot"></span><span id="missionStatus">CITY DISPATCH</span></div>
+    <h1 id="missionTitle">Make every<br>trip count.</h1>
+    <p id="missionCopy">Drive the real work forward. Keep the lane, reach the next civic site, and turn clean runs into better streets.</p>
+    <div class="mission-progress"><div><span id="progressText">NO ACTIVE JOB</span><b id="progressCount">—</b></div><div class="progress-track"><span id="progressBar"></span></div></div>
+    <div class="next-stop"><span class="pin">⌖</span><div><small>NEXT CIVIC STOP</small><strong id="nextStop">Choose a dispatch</strong></div><span class="arrow">↗</span></div>
+    <button class="primary-button" id="missionButton">OPEN DISPATCH <span>↗</span></button>
+  </aside>
+  <div class="hud-bottom">
+    <div class="vehicle-card"><div class="vehicle-icon" id="vehicleIcon">▰</div><div><small>YOUR RIDE</small><strong id="vehicleName">CITY SEDAN</strong></div><button id="vehicleSwap" title="Switch car / bike">⇄</button></div>
+    <div class="speed-card"><div><span id="speed">00</span><small>KM/H</small></div><div class="gear">GEAR <b id="gear">P</b></div><div class="speed-gauge"><i id="speedNeedle"></i></div></div>
+    <div class="impact-card"><div class="impact-top"><span>GURUGRAM CITY FUND</span><strong>₹<b id="credits">1,250</b></strong></div><div class="impact-meter"><span id="impactBar"></span></div><div class="impact-bottom"><span id="impactLevel">STREETS · LEVEL 1</span><button id="upgradeButton">IMPROVE CITY ↗</button></div></div>
+  </div>
+  <div class="controls-hint"><span>CLICK SCENE TO FOCUS</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE</span><span><kbd>SPACE</kbd> BRAKE</span><span><kbd>E</kbd> CIVIC SITE</span><span><kbd>SHIFT</kbd> HANDBRAKE</span></div>
+  <div class="map-credit">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> · ODbL</div>
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="modal">
+    <section class="modal-panel">
+      <button class="close-button" id="closeModal">×</button>
+      <div class="eyebrow"><span class="live-dot"></span> GURUGRAM MUNICIPAL DISPATCH</div>
+      <h2 id="modalTitle">Pick up the city.</h2>
+      <p class="modal-intro">Good driving earns civic credits. Spend them on the block you just helped.</p>
+      <div class="dispatch-list" id="dispatchList"></div>
+      <div class="modal-footer"><span>REAL STREETS. BETTER EVERY RUN.</span><small>DLF Cyber City · Moulsari Ave · NH 48</small></div>
+    </section>
+  </div>
+  <div class="upgrade-backdrop" id="upgradeModal">
+    <section class="modal-panel upgrade-panel">
+      <button class="close-button" id="closeUpgrade">×</button>
+      <div class="eyebrow"><span class="live-dot"></span> NEIGHBOURHOOD IMPROVEMENTS</div>
+      <h2>Put good work<br>back on the street.</h2>
+      <p class="modal-intro">Civic credits fund visible upgrades around Cyber City and Phase III.</p>
+      <div class="upgrade-list" id="upgradeList"></div>
+      <div class="modal-footer"><span>CITY FUND</span><small>₹<b id="modalCredits">1,250</b> AVAILABLE</small></div>
+    </section>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
